@@ -92,8 +92,14 @@ export interface CoinMarketItem {
 export async function getTokenizedStocksMarkets(): Promise<CoinMarketItem[]> {
   const { baseUrl, headers } = getCoinGeckoConfig();
   return withTtlCache("cg:tokenized-stocks", 60_000, async () => {
-    const url = `${baseUrl}/coins/markets?vs_currency=usd&category=tokenized-stock&order=volume_desc&per_page=25&page=1&price_change_percentage=1h,24h`;
-    return fetchJson<CoinMarketItem[]>(url, headers);
+    const primaryUrl = `${baseUrl}/coins/markets?vs_currency=usd&category=tokenized-stock&order=volume_desc&per_page=30&page=1&price_change_percentage=1h,24h`;
+    const primary = await fetchJson<CoinMarketItem[]>(primaryUrl, headers).catch(
+      () => []
+    );
+    if (primary.length > 0) return primary;
+
+    const altUrl = `${baseUrl}/coins/markets?vs_currency=usd&category=xstocks-ecosystem&order=volume_desc&per_page=30&page=1&price_change_percentage=1h,24h`;
+    return fetchJson<CoinMarketItem[]>(altUrl, headers).catch(() => []);
   });
 }
 
@@ -113,11 +119,12 @@ export interface RawOnchainPool {
   };
   relationships?: {
     base_token?: { data?: { id?: string } };
+    quote_token?: { data?: { id?: string } };
     dex?: { data?: { id?: string } };
   };
 }
 
-interface OnchainPoolsPayload {
+export interface OnchainPoolsPayload {
   data: RawOnchainPool[];
   included?: Array<{
     id: string;
@@ -135,6 +142,26 @@ export async function getSolanaTrendingPools(): Promise<OnchainPoolsPayload> {
   const { onchainBaseUrl, headers } = getCoinGeckoConfig();
   return withTtlCache("cg:solana:trending-pools", 45_000, async () => {
     const url = `${onchainBaseUrl}/networks/solana/trending_pools?include=base_token,quote_token,dex&duration=24h`;
+    return fetchJson<OnchainPoolsPayload>(url, headers);
+  });
+}
+
+export async function searchSolanaPools(
+  query: string
+): Promise<OnchainPoolsPayload> {
+  const { onchainBaseUrl, headers } = getCoinGeckoConfig();
+  return withTtlCache(`cg:solana:search:${query.toLowerCase()}`, 60_000, async () => {
+    const url = `${onchainBaseUrl}/search/pools?query=${encodeURIComponent(query)}&network=solana&include=base_token,quote_token,dex&page=1`;
+    return fetchJson<OnchainPoolsPayload>(url, headers);
+  });
+}
+
+export async function getSolanaTokenTopPools(
+  tokenMint: string
+): Promise<OnchainPoolsPayload> {
+  const { onchainBaseUrl, headers } = getCoinGeckoConfig();
+  return withTtlCache(`cg:solana:token-pools:${tokenMint}`, 60_000, async () => {
+    const url = `${onchainBaseUrl}/networks/solana/tokens/${encodeURIComponent(tokenMint)}/pools?include=base_token,quote_token,dex&page=1`;
     return fetchJson<OnchainPoolsPayload>(url, headers);
   });
 }
