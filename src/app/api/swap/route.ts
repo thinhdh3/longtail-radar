@@ -20,21 +20,21 @@ export async function POST(req: NextRequest) {
 
   if (!outputMint) {
     return NextResponse.json(
-      { error: "Thiếu outputMint của token cần mua." },
+      { error: "Missing outputMint for the target token." },
       { status: 400 }
     );
   }
 
   if (!userPublicKey) {
     return NextResponse.json(
-      { error: "Vui lòng kết nối ví Phantom hoặc Solflare trước khi swap." },
+      { error: "Please connect Phantom or Solflare wallet before swapping." },
       { status: 400 }
     );
   }
 
   if (!Number.isFinite(usdcAmount) || usdcAmount <= 0 || usdcAmount > 50_000) {
     return NextResponse.json(
-      { error: "Số tiền USDC không hợp lệ (hỗ trợ từ $1 đến $50,000)." },
+      { error: "Invalid USDC amount (supported range: $1 to $50,000)." },
       { status: 400 }
     );
   }
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
         error:
           error instanceof Error
             ? error.message
-            : "Không thể dựng giao dịch Jupiter Swap V1.",
+            : "Failed to build Jupiter Swap V1 transaction.",
       },
       { status: 502 }
     );

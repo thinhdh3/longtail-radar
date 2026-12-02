@@ -34,9 +34,9 @@ interface CopilotDrawerProps {
 }
 
 const QUICK_PROMPTS = [
-  "Phân tích cơ hội lệch giá và rủi ro thanh khoản của kèo này",
-  "Kiểm tra xem lệnh $2,500 có bị bẫy trượt giá trên Jupiter không?",
-  "Đề xuất cách chia lệnh DCA an toàn trong bối cảnh BTC/SOL hiện tại",
+  "Analyze the spread opportunity and liquidity risk for this asset",
+  "Does a $2,500 order trigger a slippage trap on Jupiter?",
+  "Recommend a safe DCA sizing plan given current BTC/SOL momentum",
 ];
 
 export default function CopilotDrawer({
@@ -48,7 +48,6 @@ export default function CopilotDrawer({
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // Reset conversation when switching to a different asset
   useEffect(() => {
     setMessages([]);
     setInput("");
@@ -78,7 +77,7 @@ export default function CopilotDrawer({
         ...prev,
         {
           role: "assistant",
-          content: json.answer || json.error || "Không nhận được phản hồi.",
+          content: json.answer || json.error || "No response received.",
           mode: json.mode,
           toolCalls: json.toolCalls ?? [],
           note: json.note,
@@ -89,7 +88,7 @@ export default function CopilotDrawer({
         ...prev,
         {
           role: "assistant",
-          content: "Lỗi kết nối tới /api/agent/analyze. Hãy kiểm tra lại server.",
+          content: "Connection error calling /api/agent/analyze. Please retry.",
         },
       ]);
     } finally {
@@ -112,8 +111,8 @@ export default function CopilotDrawer({
               </h2>
               <p className="text-xs text-slate-400">
                 {asset
-                  ? `Đang phân tích: ${asset.symbol} (${asset.dexName || "Solana"})`
-                  : "Chế độ hỏi đáp tổng quan thị trường Solana"}
+                  ? `Analyzing: ${asset.symbol} (${asset.dexName || "Solana"})`
+                  : "Solana market & liquidity overview"}
               </p>
             </div>
           </div>
@@ -121,7 +120,7 @@ export default function CopilotDrawer({
           <button
             onClick={onClose}
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-surface-800 transition"
-            aria-label="Đóng Copilot"
+            aria-label="Close Copilot"
           >
             <X className="w-4 h-4" />
           </button>
@@ -131,7 +130,7 @@ export default function CopilotDrawer({
         {asset && (
           <div className="px-5 py-3 bg-surface-950/70 border-b border-surface-800 flex items-center justify-between text-xs">
             <div>
-              <span className="text-slate-400">Giá: </span>
+              <span className="text-slate-400">Price: </span>
               <span className="font-mono text-slate-100">
                 ${asset.onchainPriceUsd.toFixed(asset.onchainPriceUsd >= 1 ? 2 : 5)}
               </span>
@@ -156,13 +155,14 @@ export default function CopilotDrawer({
                   <Sparkles className="w-4 h-4" />
                   Live Tool-Calling Agent
                 </div>
-                Copilot sẽ tự gọi trực tiếp <strong>CoinGecko API</strong> (BTC/SOL + Pool OHLCV) và{" "}
-                <strong>Jupiter Swap V1</strong> (mô phỏng trượt giá $100 vs $2,500) trước khi đưa ra khuyến nghị.
+                Copilot queries live <strong>CoinGecko API</strong> (BTC/SOL +
+                On-chain Pool OHLCV) and <strong>Jupiter Swap V1</strong> ($100
+                vs $2,500 slippage simulation) before generating a verdict.
               </div>
 
               <div className="space-y-2">
                 <div className="text-xs font-medium text-slate-400 uppercase tracking-wider">
-                  Câu hỏi gợi ý nhanh
+                  Quick Prompts
                 </div>
                 {QUICK_PROMPTS.map((prompt) => (
                   <button
@@ -230,7 +230,7 @@ export default function CopilotDrawer({
           {loading && (
             <div className="flex items-center gap-2 text-xs text-emerald-300 bg-surface-800/70 border border-surface-700 rounded-xl px-3.5 py-2.5 w-fit">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Agent đang gọi CoinGecko & Jupiter API...
+              Agent is querying CoinGecko & Jupiter APIs...
             </div>
           )}
         </div>
@@ -247,14 +247,14 @@ export default function CopilotDrawer({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Hỏi AI về spread, thanh khoản hoặc kích thước lệnh..."
+            placeholder="Ask AI about spreads, liquidity depth, or order sizing..."
             className="flex-1 bg-surface-950 border border-surface-700 focus:border-emerald-500/60 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-500"
           />
           <button
             type="submit"
             disabled={loading || !input.trim()}
             className="inline-flex items-center justify-center bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-semibold rounded-xl px-3.5 py-2.5 transition"
-            aria-label="Gửi câu hỏi"
+            aria-label="Send question"
           >
             <Send className="w-4 h-4" />
           </button>

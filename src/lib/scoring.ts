@@ -61,28 +61,28 @@ export function classifySignal(params: {
       signal: "SLIPPAGE_TRAP",
       reason:
         slippage2500Pct != null && slippage2500Pct >= 2.0
-          ? `Lệnh $2,500 gây trượt giá ${slippage2500Pct.toFixed(2)}%`
-          : `Thanh khoản pool mỏng ($${Math.round(reserveUsd).toLocaleString("en-US")})`,
+          ? `$2,500 order triggers ${slippage2500Pct.toFixed(2)}% price impact`
+          : `Thin pool liquidity ($${Math.round(reserveUsd).toLocaleString("en-US")})`,
     };
   }
 
   if (spreadPct !== null && Math.abs(spreadPct) >= 0.6 && liquidityScore >= 55) {
-    const direction = spreadPct < 0 ? "rẻ hơn" : "cao hơn";
+    const direction = spreadPct < 0 ? "below" : "above";
     return {
       signal: "SPREAD_OPPORTUNITY",
-      reason: `Giá on-chain ${direction} giá tham chiếu ${Math.abs(spreadPct).toFixed(2)}% với thanh khoản đạt ${liquidityScore}/100`,
+      reason: `On-chain price trading ${Math.abs(spreadPct).toFixed(2)}% ${direction} spot reference with ${liquidityScore}/100 liquidity score`,
     };
   }
 
   if (liquidityScore >= 70) {
     return {
       signal: "SAFE_LIQUIDITY",
-      reason: `Thanh khoản sâu ($${Math.round(reserveUsd).toLocaleString("en-US")}), cân bằng lệnh mua/bán tốt`,
+      reason: `Deep pool liquidity ($${Math.round(reserveUsd).toLocaleString("en-US")}) with balanced buy/sell order flow`,
     };
   }
 
   return {
     signal: "WATCH",
-    reason: "Thanh khoản trung bình — nên mô phỏng trượt giá qua Jupiter trước khi vào lệnh",
+    reason: "Moderate liquidity — run a Jupiter slippage simulation before sizing in",
   };
 }

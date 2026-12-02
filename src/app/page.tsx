@@ -95,7 +95,9 @@ export default function HomePage() {
     setQuote(null);
     setQuoteError(null);
     if (!asset.mintAddress) {
-      setQuoteError("Token này chưa có Solana mint address để mô phỏng Jupiter.");
+      setQuoteError(
+        "No Solana mint address available to run a Jupiter quote simulation."
+      );
       return;
     }
     setQuoteLoading(true);
@@ -105,12 +107,12 @@ export default function HomePage() {
       );
       const json = await res.json();
       if (!res.ok) {
-        setQuoteError(json.error || "Không thể lấy báo giá từ Jupiter.");
+        setQuoteError(json.error || "Failed to fetch live quote from Jupiter.");
       } else {
         setQuote(json as QuoteResult);
       }
     } catch {
-      setQuoteError("Lỗi kết nối tới /api/quote.");
+      setQuoteError("Network error calling /api/quote.");
     } finally {
       setQuoteLoading(false);
     }
@@ -140,8 +142,8 @@ export default function HomePage() {
             LongTail Radar
           </h1>
           <p className="text-slate-400 text-sm mt-1">
-            Phát hiện lệch giá Tokenized Stocks 24/7 và bẫy thanh khoản trên các
-            pool Solana.
+            Detect 24/7 Tokenized Stock spreads and thin-liquidity slippage traps
+            across Solana DEX pools.
           </p>
         </div>
 
@@ -186,7 +188,7 @@ export default function HomePage() {
 
           <button
             onClick={() => openCopilot(selected)}
-            className="inline-flex items-center gap-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 rounded-xl px-3.5 py-2.5 text-sm font-medium transition"
+            className="inline-flex items-center gap-2 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-200 rounded-xl px-3.5 py-2.5 text-sm font-medium transition whitespace-nowrap"
           >
             <Bot className="w-4 h-4" />
             AI Copilot
@@ -195,10 +197,10 @@ export default function HomePage() {
           <button
             onClick={() => void loadRadar()}
             disabled={loading}
-            className="inline-flex items-center gap-2 bg-surface-800 hover:bg-surface-700 border border-surface-700 rounded-xl px-3.5 py-2.5 text-sm font-medium transition"
+            className="inline-flex items-center gap-2 bg-surface-800 hover:bg-surface-700 border border-surface-700 rounded-xl px-3.5 py-2.5 text-sm font-medium transition whitespace-nowrap"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-            Làm mới
+            Refresh
           </button>
         </div>
       </header>
@@ -215,10 +217,10 @@ export default function HomePage() {
         <div className="flex flex-wrap gap-2">
           {(
             [
-              ["all", "Tất cả"],
+              ["all", "All Assets"],
               ["tokenized_stock", "Tokenized Stocks"],
               ["longtail_pool", "Solana Long-Tail Pools"],
-              ["alerts", "Cảnh báo & Cơ hội"],
+              ["alerts", "Alerts & Opportunities"],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -236,8 +238,8 @@ export default function HomePage() {
         </div>
         {data && (
           <div className="text-xs text-slate-400">
-            Nguồn: <strong className="text-slate-200">{data.source}</strong> (
-            {data.tier}) • {filteredAssets.length} tài sản
+            Feed: <strong className="text-slate-200">{data.source}</strong> (
+            {data.tier}) • {filteredAssets.length} assets
           </div>
         )}
       </div>
@@ -249,12 +251,12 @@ export default function HomePage() {
             <table className="w-full text-left text-sm">
               <thead className="bg-surface-800/80 text-slate-400 text-xs uppercase">
                 <tr>
-                  <th className="px-4 py-3">Tài sản / Pool</th>
-                  <th className="px-4 py-3">Giá On-chain</th>
-                  <th className="px-4 py-3">Thanh khoản</th>
-                  <th className="px-4 py-3">Điểm an toàn</th>
-                  <th className="px-4 py-3">Tín hiệu</th>
-                  <th className="px-4 py-3 text-right">Kiểm tra</th>
+                  <th className="px-4 py-3">Asset / Pool</th>
+                  <th className="px-4 py-3 whitespace-nowrap">On-chain Price</th>
+                  <th className="px-4 py-3">Liquidity</th>
+                  <th className="px-4 py-3 whitespace-nowrap">Safety Score</th>
+                  <th className="px-4 py-3">Signal</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-800">
@@ -264,7 +266,7 @@ export default function HomePage() {
                       colSpan={6}
                       className="px-4 py-10 text-center text-slate-400"
                     >
-                      Đang quét dữ liệu CoinGecko & Jupiter...
+                      Scanning CoinGecko & Jupiter live feeds...
                     </td>
                   </tr>
                 ) : (
@@ -279,11 +281,11 @@ export default function HomePage() {
                           <div className="font-semibold text-slate-100">
                             {asset.symbol}
                           </div>
-                          <div className="text-xs text-slate-400 truncate max-w-[200px]">
+                          <div className="text-xs text-slate-400 truncate max-w-[190px]">
                             {asset.name} • {asset.dexName}
                           </div>
                         </td>
-                        <td className="px-4 py-3 font-mono">
+                        <td className="px-4 py-3 font-mono whitespace-nowrap">
                           <div>{formatUsd(asset.onchainPriceUsd)}</div>
                           {asset.spreadPct !== null && (
                             <div
@@ -298,43 +300,43 @@ export default function HomePage() {
                             </div>
                           )}
                         </td>
-                        <td className="px-4 py-3 font-mono">
+                        <td className="px-4 py-3 font-mono whitespace-nowrap">
                           {formatUsd(asset.reserveUsd)}
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 whitespace-nowrap">
                           <span className="font-semibold">
                             {asset.liquidityScore}
                           </span>
                           <span className="text-slate-500">/100</span>
                         </td>
-                        <td className="px-4 py-3">
+                        <td className="px-4 py-3 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${badge.className}`}
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap ${badge.className}`}
                           >
                             {badge.label}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right">
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <button
                               onClick={() => setChartAsset(asset)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-slate-200 hover:text-white bg-surface-800 hover:bg-surface-700 border border-surface-700 rounded-lg px-2 py-1.5 transition"
-                              title="Xem biểu đồ nến OHLCV 5 phút"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-slate-200 hover:text-white bg-surface-800 hover:bg-surface-700 border border-surface-700 rounded-lg px-2.5 py-1.5 transition whitespace-nowrap"
+                              title="View 5m OHLCV candlestick chart"
                             >
                               <BarChart3 className="w-3.5 h-3.5" />
-                              Nến
+                              Chart
                             </button>
                             <button
                               onClick={() => void runSlippageCheck(asset)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 hover:text-emerald-200 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg px-2.5 py-1.5 transition"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 hover:text-emerald-200 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 rounded-lg px-2.5 py-1.5 transition whitespace-nowrap"
                             >
-                              Mô phỏng
+                              Simulate
                               <ArrowUpRight className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => openCopilot(asset)}
-                              className="inline-flex items-center gap-1 text-xs font-medium text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-lg px-2.5 py-1.5 transition"
-                              title="Phân tích bằng AI Copilot"
+                              className="inline-flex items-center gap-1 text-xs font-medium text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 rounded-lg px-2.5 py-1.5 transition whitespace-nowrap"
+                              title="Analyze with AI Copilot"
                             >
                               <Bot className="w-3.5 h-3.5" />
                               AI
@@ -350,7 +352,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Side Panel: Dry-Run Slippage & Copilot Preview */}
+        {/* Side Panel: Dry-Run Slippage & Swap Execution */}
         <aside className="bg-surface-900 border border-surface-700 rounded-2xl p-5 flex flex-col gap-4 h-fit">
           <div className="flex items-center gap-2 text-emerald-400 font-semibold text-sm">
             <Sparkles className="w-4 h-4" />
@@ -359,10 +361,10 @@ export default function HomePage() {
 
           {!selected ? (
             <p className="text-sm text-slate-400 leading-relaxed">
-              Chọn nút <strong>Mô phỏng</strong> ở bất kỳ tài sản nào để so sánh
-              trượt giá thực tế giữa lệnh <strong>$100 USDC</strong> và{" "}
-              <strong>$2,500 USDC</strong> qua Jupiter Swap V1, hoặc bấm{" "}
-              <strong>AI</strong> để gọi Agent phân tích chi tiết.
+              Click <strong>Simulate</strong> on any row to compare live price
+              impact between a <strong>$100 USDC</strong> and{" "}
+              <strong>$2,500 USDC</strong> order via Jupiter Swap V1, or click{" "}
+              <strong>AI</strong> to launch the live tool-calling Copilot.
             </p>
           ) : (
             <div className="space-y-4">
@@ -376,10 +378,10 @@ export default function HomePage() {
                   </div>
                   <button
                     onClick={() => openCopilot(selected)}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 rounded-lg px-2.5 py-1.5 transition"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 rounded-lg px-2.5 py-1.5 transition whitespace-nowrap"
                   >
                     <Bot className="w-3.5 h-3.5" />
-                    Hỏi AI
+                    Ask AI
                   </button>
                 </div>
                 <p className="text-xs text-slate-300 mt-2 bg-surface-800/70 rounded-lg p-2.5">
@@ -389,7 +391,7 @@ export default function HomePage() {
 
               {quoteLoading && (
                 <div className="text-sm text-slate-400">
-                  Đang lấy báo giá trực tiếp từ Jupiter Swap V1...
+                  Fetching live execution quotes from Jupiter Swap V1...
                 </div>
               )}
 
@@ -403,7 +405,7 @@ export default function HomePage() {
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-surface-800 rounded-xl p-3">
-                      <div className="text-xs text-slate-400">Lệnh $100</div>
+                      <div className="text-xs text-slate-400">$100 Order</div>
                       <div className="text-lg font-mono font-semibold mt-0.5">
                         {quote.smallImpactPct.toFixed(2)}%
                       </div>
@@ -412,7 +414,7 @@ export default function HomePage() {
                       </div>
                     </div>
                     <div className="bg-surface-800 rounded-xl p-3">
-                      <div className="text-xs text-slate-400">Lệnh $2,500</div>
+                      <div className="text-xs text-slate-400">$2,500 Order</div>
                       <div
                         className={`text-lg font-mono font-semibold mt-0.5 ${
                           quote.isSlippageTrap
@@ -442,14 +444,14 @@ export default function HomePage() {
                     )}
                     <div>
                       {quote.isSlippageTrap
-                        ? "Cảnh báo bẫy thanh khoản: lệnh $2,500 bị trượt giá từ 2% trở lên. Nên chia nhỏ lệnh (DCA)."
-                        : "Thanh khoản thực thi ổn định cho quy mô lệnh $2,500 qua định tuyến Jupiter."}
+                        ? "Slippage trap warning: a $2,500 order causes >= 2% price impact. Consider splitting into smaller DCA clips."
+                        : "Execution depth looks healthy for a $2,500 order via Jupiter routing."}
                     </div>
                   </div>
 
                   {quote.routeLabels.length > 0 && (
                     <div className="text-xs text-slate-400">
-                      Route DEX:{" "}
+                      DEX Route:{" "}
                       <span className="text-slate-200">
                         {quote.routeLabels.join(" → ")}
                       </span>

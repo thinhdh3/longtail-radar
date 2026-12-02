@@ -93,7 +93,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
     const found = getProvider(preferred);
     if (!found) {
       setError(
-        "Chưa phát hiện tiện ích ví Phantom hoặc Solflare trên trình duyệt này."
+        "Phantom or Solflare browser extension was not detected in this browser."
       );
       return;
     }
@@ -104,14 +104,14 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
         (resp && "publicKey" in resp && resp.publicKey?.toBase58()) ||
         found.instance.publicKey?.toBase58();
       if (!pubkey) {
-        throw new Error("Không lấy được địa chỉ ví sau khi kết nối.");
+        throw new Error("Could not retrieve wallet public key after connecting.");
       }
       setProviderName(found.name);
       setProvider(found.instance);
       setWalletAddress(pubkey);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Người dùng đã hủy kết nối ví."
+        err instanceof Error ? err.message : "Wallet connection was canceled."
       );
     }
   }
@@ -147,7 +147,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
       });
       const json = await res.json();
       if (!res.ok) {
-        throw new Error(json.error || "Không thể tạo giao dịch từ Jupiter.");
+        throw new Error(json.error || "Failed to build Jupiter transaction.");
       }
 
       const txBytes = base64ToUint8Array(json.swapTransaction as string);
@@ -158,7 +158,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
       setTxSignature(sig);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Giao dịch swap không thành công."
+        err instanceof Error ? err.message : "Swap transaction failed."
       );
     } finally {
       setSwapping(false);
@@ -174,14 +174,14 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
       <div className="flex items-center justify-between">
         <span className="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
           <ArrowRightLeft className="w-3.5 h-3.5 text-emerald-400" />
-          Thực thi qua Jupiter Swap V1
+          Execute via Jupiter Swap V1
         </span>
         {walletAddress && (
           <button
             onClick={() => void handleDisconnect()}
             className="text-[11px] text-slate-400 hover:text-slate-200 underline"
           >
-            {providerName}: {shortenAddress(walletAddress)} (Ngắt)
+            {providerName}: {shortenAddress(walletAddress)} (Disconnect)
           </button>
         )}
       </div>
@@ -190,7 +190,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="block text-[11px] text-slate-400 mb-1">
-            Số tiền (USDC)
+            Order Size (USDC)
           </label>
           <div className="flex gap-1">
             {[10, 25, 100].map((amt) => (
@@ -212,7 +212,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
 
         <div>
           <label className="block text-[11px] text-slate-400 mb-1">
-            Slippage tối đa
+            Max Slippage
           </label>
           <div className="flex gap-1">
             {[
@@ -245,7 +245,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
             className="inline-flex items-center justify-center gap-1.5 bg-violet-500/20 hover:bg-violet-500/30 border border-violet-500/40 text-violet-200 text-xs font-medium rounded-xl py-2.5 transition"
           >
             <Wallet className="w-3.5 h-3.5" />
-            Kết nối Phantom
+            Connect Phantom
           </button>
           <button
             type="button"
@@ -253,7 +253,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
             className="inline-flex items-center justify-center gap-1.5 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-200 text-xs font-medium rounded-xl py-2.5 transition"
           >
             <Wallet className="w-3.5 h-3.5" />
-            Kết nối Solflare
+            Connect Solflare
           </button>
         </div>
       ) : (
@@ -266,7 +266,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
           {swapping ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              Đang chờ ký trên {providerName}...
+              Awaiting signature in {providerName}...
             </>
           ) : (
             <>
@@ -287,7 +287,7 @@ export default function SwapButton({ outputMint, symbol }: SwapButtonProps) {
         <div className="flex items-center justify-between gap-2 text-xs text-emerald-200 bg-emerald-500/15 border border-emerald-500/30 rounded-xl p-2.5">
           <span className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            Đã gửi giao dịch thành công!
+            Transaction submitted!
           </span>
           <a
             href={`https://solscan.io/tx/${txSignature}`}

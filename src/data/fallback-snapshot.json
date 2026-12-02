@@ -28,7 +28,7 @@
       "sells24h": 389,
       "liquidityScore": 88,
       "signal": "SPREAD_OPPORTUNITY",
-      "signalReason": "Giá on-chain rẻ hơn giá tham chiếu 1.02% với thanh khoản đạt 88/100"
+      "signalReason": "On-chain price trading 1.02% below spot reference with 88/100 liquidity score"
     },
     {
       "id": "fallback-tsla",
@@ -49,7 +49,7 @@
       "sells24h": 245,
       "liquidityScore": 79,
       "signal": "SPREAD_OPPORTUNITY",
-      "signalReason": "Giá on-chain cao hơn giá tham chiếu 0.80% với thanh khoản đạt 79/100"
+      "signalReason": "On-chain price trading 0.80% above spot reference with 79/100 liquidity score"
     },
     {
       "id": "fallback-longtail",
@@ -70,9 +70,9 @@
       "sells24h": 190,
       "liquidityScore": 28,
       "signal": "SLIPPAGE_TRAP",
-      "signalReason": "Thanh khoản pool mỏng ($14,500)"
+      "signalReason": "Thin pool liquidity ($14,500)"
     }
   ],
   "updatedAt": "2026-12-03T00:00:00.000Z",
-  "warning": "Đang hiển thị dữ liệu mẫu do API tạm thời vượt rate-limit hoặc chưa kết nối mạng."
+  "warning": "Showing cached fallback snapshot while upstream API rate limits recover."
 }

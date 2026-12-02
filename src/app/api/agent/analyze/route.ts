@@ -84,7 +84,7 @@ async function executeLocalTool(
         traces.push({
           tool: "Jupiter Swap V1",
           status: "skipped",
-          summary: "Không có Solana mint address",
+          summary: "No Solana mint address available",
         });
         return { error: "Missing outputMint" };
       }
@@ -110,7 +110,7 @@ async function executeLocalTool(
         traces.push({
           tool: "CoinGecko Onchain Pool",
           status: "skipped",
-          summary: "Không có pool address",
+          summary: "No pool address available",
         });
         return { error: "Missing poolAddress" };
       }
@@ -128,7 +128,7 @@ async function executeLocalTool(
       traces.push({
         tool: "CoinGecko Onchain Pool",
         status: "ok",
-        summary: `${candles.length} nến 5m${recentMovePct !== null ? ` (${recentMovePct >= 0 ? "+" : ""}${recentMovePct.toFixed(2)}%)` : ""}`,
+        summary: `${candles.length} x 5m candles${recentMovePct !== null ? ` (${recentMovePct >= 0 ? "+" : ""}${recentMovePct.toFixed(2)}%)` : ""}`,
       });
       return {
         poolAddress,
@@ -191,32 +191,32 @@ async function buildDeterministicAnalysis(
 
   if (!asset) {
     return [
-      `**Bối cảnh thị trường (CoinGecko Live):** BTC đang ở mức $${(macroObj.btcUsd ?? 0).toLocaleString("en-US")} (${(macroObj.btcChange24h ?? 0).toFixed(2)}% / 24h) và SOL ở mức $${(macroObj.solUsd ?? 0).toFixed(2)} (${(macroObj.solChange24h ?? 0).toFixed(2)}% / 24h).`,
-      `**Gợi ý hành động cho câu hỏi "${question}":** Hãy chọn trực tiếp một Tokenized Stock hoặc Solana pool trên bảng Radar để AI Copilot chạy mô phỏng trượt giá Jupiter và kiểm tra độ sâu thanh khoản từng pool.`,
+      `1. Macro Context (CoinGecko Live): BTC is trading at $${(macroObj.btcUsd ?? 0).toLocaleString("en-US")} (${(macroObj.btcChange24h ?? 0).toFixed(2)}% / 24h) and SOL at $${(macroObj.solUsd ?? 0).toFixed(2)} (${(macroObj.solChange24h ?? 0).toFixed(2)}% / 24h).`,
+      `2. Next Step for "${question}": Select any Tokenized Stock or Solana pool from the Radar table so AI Copilot can run live Jupiter slippage simulations and CoinGecko on-chain liquidity checks.`,
     ].join("\n\n");
   }
 
   const spreadLine =
     asset.spreadPct !== null
-      ? `Giá on-chain ($${asset.onchainPriceUsd.toFixed(4)}) đang lệch ${asset.spreadPct > 0 ? "+" : ""}${asset.spreadPct.toFixed(2)}% so với giá tham chiếu.`
-      : `Giá on-chain hiện tại là $${asset.onchainPriceUsd.toFixed(5)} trên ${asset.dexName || "Solana DEX"}.`;
+      ? `On-chain price ($${asset.onchainPriceUsd.toFixed(4)}) is trading ${asset.spreadPct > 0 ? "+" : ""}${asset.spreadPct.toFixed(2)}% versus spot reference.`
+      : `Current on-chain price is $${asset.onchainPriceUsd.toFixed(5)} on ${asset.dexName || "Solana DEX"}.`;
 
   const slippageLine =
     jupResult && typeof jupResult.mediumImpactPct === "number"
-      ? `Mô phỏng Jupiter Swap V1 cho thấy lệnh $100 trượt giá ${(jupResult.smallImpactPct ?? 0).toFixed(2)}% và lệnh $2,500 trượt giá ${jupResult.mediumImpactPct.toFixed(2)}%${jupResult.routeLabels?.length ? ` qua ${jupResult.routeLabels.join(" → ")}` : ""}.`
-      : `Thanh khoản pool hiện ở mức $${Math.round(asset.reserveUsd).toLocaleString("en-US")} (điểm an toàn ${asset.liquidityScore}/100).`;
+      ? `Jupiter Swap V1 simulation shows ${(jupResult.smallImpactPct ?? 0).toFixed(2)}% price impact for $100 and ${jupResult.mediumImpactPct.toFixed(2)}% for $2,500${jupResult.routeLabels?.length ? ` routed via ${jupResult.routeLabels.join(" -> ")}` : ""}.`
+      : `Pool reserve stands at $${Math.round(asset.reserveUsd).toLocaleString("en-US")} (Liquidity Score: ${asset.liquidityScore}/100).`;
 
   const sizingAdvice =
     jupResult?.isSlippageTrap || asset.signal === "SLIPPAGE_TRAP"
-      ? "Cảnh báo rủi ro cao: không nên vào lệnh lớn một lần; nếu giao dịch, hãy chia nhỏ dưới $100–$250/lệnh và đặt slippage chặt (<= 50 bps)."
+      ? "High slippage risk: avoid lump-sum entries. Split into smaller $100-$250 clips (DCA) and cap slippage at <= 50 bps."
       : asset.signal === "SPREAD_OPPORTUNITY"
-        ? "Có biên lệch giá đáng chú ý với thanh khoản ổn; có thể kiểm tra phí swap thực tế và chia 2–3 lệnh nhỏ để giữ hiệu quả thực thi."
-        : "Thanh khoản ở mức kiểm soát được; phù hợp theo dõi thêm biến động SOL/BTC trước khi vào lệnh.";
+        ? "Actionable spread with healthy liquidity. Verify execution fees and split into 2-3 clips to preserve edge."
+        : "Execution depth looks manageable; monitor BTC/SOL momentum and order-flow balance before scaling.";
 
   return [
-    `**1. Tín hiệu & Dữ liệu (${asset.symbol}):** ${spreadLine} ${asset.signalReason}.`,
-    `**2. Kiểm chứng thực thi & Rủi ro:** ${slippageLine} Bối cảnh vĩ mô: BTC ${(macroObj.btcChange24h ?? 0) >= 0 ? "+" : ""}${(macroObj.btcChange24h ?? 0).toFixed(2)}%, SOL ${(macroObj.solChange24h ?? 0) >= 0 ? "+" : ""}${(macroObj.solChange24h ?? 0).toFixed(2)}%.`,
-    `**3. Khuyến nghị kích thước lệnh:** ${sizingAdvice}`,
+    `1. Signal & Market Data (${asset.symbol}): ${spreadLine} ${asset.signalReason}.`,
+    `2. Execution & Liquidity Risk: ${slippageLine} Macro backdrop: BTC ${(macroObj.btcChange24h ?? 0) >= 0 ? "+" : ""}${(macroObj.btcChange24h ?? 0).toFixed(2)}%, SOL ${(macroObj.solChange24h ?? 0) >= 0 ? "+" : ""}${(macroObj.solChange24h ?? 0).toFixed(2)}%.`,
+    `3. Suggested Position Sizing: ${sizingAdvice}`,
   ].join("\n\n");
 }
 
@@ -235,7 +235,7 @@ export async function POST(req: NextRequest) {
   const body = (await req.json().catch(() => ({}))) as AnalyzeRequestBody;
   const question =
     body.question?.trim() ||
-    "Phân tích cơ hội, rủi ro thanh khoản và gợi ý kích thước lệnh an toàn cho tài sản này.";
+    "Analyze the spread opportunity, liquidity risk, and safe order sizing for this asset.";
   const asset = body.asset ?? null;
   const traces: ToolTraceItem[] = [];
 
@@ -247,7 +247,7 @@ export async function POST(req: NextRequest) {
       mode: "live-tools-fallback",
       answer,
       toolCalls: traces,
-      note: "Thêm GEMINI_API_KEY vào .env.local để bật chế độ LLM tool-calling tự do.",
+      note: "Add GEMINI_API_KEY to .env.local to enable open-ended LLM tool-calling mode.",
     });
   }
 
@@ -257,13 +257,13 @@ export async function POST(req: NextRequest) {
     const systemInstruction = [
       "You are LongTail Radar Copilot, a sharp Solana DeFi & Tokenized Stocks quantitative analyst.",
       "Always call the available live tools (get_macro_context, get_jupiter_slippage when mintAddress exists, get_pool_metrics when poolAddress exists) before giving your final verdict.",
-      "Reply concisely in Vietnamese with 3 short sections: (1) Cơ hội / Tín hiệu, (2) Rủi ro thanh khoản & trượt giá, (3) Gợi ý mức lệnh an toàn.",
-      "Never fabricate numbers; cite only values from the asset context and tool responses.",
+      "Reply concisely in clear English with 3 short numbered sections: (1) Opportunity & Signal, (2) Liquidity & Slippage Risk, (3) Suggested Order Sizing.",
+      "Never fabricate numbers; cite only values from the asset context and live tool responses.",
     ].join(" ");
 
     const userPrompt = asset
-      ? `Người dùng hỏi: "${question}"\n\nDữ liệu tài sản đang chọn:\n${JSON.stringify(asset, null, 2)}`
-      : `Người dùng hỏi: "${question}"\n\nChưa chọn tài sản cụ thể. Hãy gọi get_macro_context để nắm bối cảnh BTC/SOL hiện tại và trả lời ngắn gọn.`;
+      ? `User question: "${question}"\n\nSelected asset context:\n${JSON.stringify(asset, null, 2)}`
+      : `User question: "${question}"\n\nNo specific asset selected yet. Call get_macro_context for live BTC/SOL context and give a concise response.`;
 
     const contents: GeminiContent[] = [
       { role: "user", parts: [{ text: userPrompt }] },
@@ -271,7 +271,6 @@ export async function POST(req: NextRequest) {
 
     let finalText = "";
 
-    // Up to 3 tool-calling turns
     for (let step = 0; step < 3; step++) {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -349,8 +348,8 @@ export async function POST(req: NextRequest) {
       toolCalls: traces,
       note:
         error instanceof Error
-          ? `Chuyển sang phân tích trực tiếp do lỗi LLM: ${error.message}`
-          : "Chuyển sang phân tích trực tiếp.",
+          ? `Switched to direct live-tool analysis due to LLM error: ${error.message}`
+          : "Switched to direct live-tool analysis.",
     });
   }
 }

@@ -28,9 +28,10 @@ function formatPrice(val: number): string {
 
 function formatTime(tsSeconds: number): string {
   const date = new Date(tsSeconds * 1000);
-  return date.toLocaleTimeString("vi-VN", {
+  return date.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
+    hour12: false,
   });
 }
 
@@ -62,7 +63,7 @@ export default function PoolChartModal({
       .then(async (res) => {
         const json = await res.json();
         if (!res.ok) {
-          throw new Error(json.error || "Không thể tải dữ liệu nến OHLCV.");
+          throw new Error(json.error || "Failed to load OHLCV candles.");
         }
         return json as { candles?: OhlcvCandle[] };
       })
@@ -74,7 +75,7 @@ export default function PoolChartModal({
       .catch((err) => {
         if (!cancelled) {
           setError(
-            err instanceof Error ? err.message : "Lỗi tải biểu đồ OHLCV."
+            err instanceof Error ? err.message : "Error loading OHLCV chart."
           );
         }
       })
@@ -181,12 +182,12 @@ export default function PoolChartModal({
               className="inline-flex items-center gap-1.5 text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-200 rounded-lg px-3 py-1.5 transition"
             >
               <Bot className="w-3.5 h-3.5" />
-              Phân tích bằng AI
+              Analyze with AI
             </button>
             <button
               onClick={onClose}
               className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-surface-800 transition"
-              aria-label="Đóng biểu đồ"
+              aria-label="Close chart"
             >
               <X className="w-4 h-4" />
             </button>
@@ -198,20 +199,20 @@ export default function PoolChartModal({
           {/* Quick Stats + Buy/Sell Pressure */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="bg-surface-950 border border-surface-800 rounded-xl p-3">
-              <div className="text-xs text-slate-400">Giá On-chain</div>
+              <div className="text-xs text-slate-400">On-chain Price</div>
               <div className="text-base font-mono font-semibold mt-0.5">
                 {formatPrice(asset.onchainPriceUsd)}
               </div>
             </div>
             <div className="bg-surface-950 border border-surface-800 rounded-xl p-3">
-              <div className="text-xs text-slate-400">Thanh khoản Pool</div>
+              <div className="text-xs text-slate-400">Pool Liquidity</div>
               <div className="text-base font-mono font-semibold mt-0.5">
                 ${Math.round(asset.reserveUsd).toLocaleString("en-US")}
               </div>
             </div>
             <div className="bg-surface-950 border border-surface-800 rounded-xl p-3">
               <div className="flex items-center justify-between text-xs text-slate-400 mb-1.5">
-                <span>Áp lực Mua / Bán 24h</span>
+                <span>24h Buy / Sell Pressure</span>
                 <span className="font-mono text-slate-200">
                   {totalTx > 0 ? `${buyPct}% / ${sellPct}%` : "N/A"}
                 </span>
@@ -237,18 +238,18 @@ export default function PoolChartModal({
               <div className="py-12 text-center space-y-2">
                 <Activity className="w-6 h-6 text-slate-500 mx-auto" />
                 <p className="text-sm text-slate-300">
-                  Tài sản này được định tuyến tổng hợp qua nhiều pool trên
-                  Jupiter nên chưa gắn 1 địa chỉ pool cố định để vẽ nến OHLCV.
+                  This asset is aggregated across multiple Jupiter routes rather
+                  than a single DEX pool address.
                 </p>
                 <p className="text-xs text-slate-400">
-                  Hãy bấm <strong>Phân tích bằng AI</strong> hoặc{" "}
-                  <strong>Mô phỏng</strong> để kiểm tra trượt giá thực tế.
+                  Click <strong>Analyze with AI</strong> or{" "}
+                  <strong>Simulate</strong> to inspect live execution slippage.
                 </p>
               </div>
             ) : loading ? (
               <div className="py-16 flex items-center justify-center gap-2 text-sm text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin text-emerald-400" />
-                Đang tải nến 5 phút từ CoinGecko Onchain API...
+                Loading 5-minute candles from CoinGecko Onchain API...
               </div>
             ) : error ? (
               <div className="py-12 flex flex-col items-center gap-2 text-rose-300 text-sm">
@@ -257,7 +258,7 @@ export default function PoolChartModal({
               </div>
             ) : candles.length === 0 || !chartStats ? (
               <div className="py-12 text-center text-sm text-slate-400">
-                Pool này chưa có đủ dữ liệu giao dịch 5 phút gần đây.
+                Not enough recent 5-minute trades for this pool yet.
               </div>
             ) : (
               <div className="space-y-3">
@@ -291,7 +292,6 @@ export default function PoolChartModal({
                   className="w-full h-auto select-none"
                   onMouseLeave={() => setHoveredIdx(null)}
                 >
-                  {/* Horizontal Grid Lines + Price Axis */}
                   {[0, 0.25, 0.5, 0.75, 1].map((ratio) => {
                     const y = padTop + ratio * priceHeight;
                     const priceVal =
@@ -320,7 +320,6 @@ export default function PoolChartModal({
                     );
                   })}
 
-                  {/* Candles & Volume Bars */}
                   {candles.map((c, idx) => {
                     const step = plotWidth / Math.max(candles.length, 1);
                     const centerX = padLeft + idx * step + step / 2;
@@ -361,7 +360,6 @@ export default function PoolChartModal({
                         onMouseEnter={() => setHoveredIdx(idx)}
                         className="cursor-crosshair"
                       >
-                        {/* Invisible hover column */}
                         <rect
                           x={padLeft + idx * step}
                           y={padTop}
@@ -369,7 +367,6 @@ export default function PoolChartModal({
                           height={svgHeight - padTop}
                           fill={isHovered ? "rgba(148,163,184,0.08)" : "transparent"}
                         />
-                        {/* Wick */}
                         <line
                           x1={centerX}
                           y1={yHigh}
@@ -378,7 +375,6 @@ export default function PoolChartModal({
                           stroke={color}
                           strokeWidth="1.2"
                         />
-                        {/* Candle Body */}
                         <rect
                           x={centerX - bodyWidth / 2}
                           y={bodyTop}
@@ -387,7 +383,6 @@ export default function PoolChartModal({
                           fill={color}
                           rx="1"
                         />
-                        {/* Volume Bar */}
                         <rect
                           x={centerX - bodyWidth / 2}
                           y={volTop + (volHeight - barH)}
